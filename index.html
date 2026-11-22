@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prompt Card Deck</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&display=swap">
+<style>
+:root{--bg:#fff;--ink:#111;--mute:#666;--line:#ddd;--card:#fff;--pat:#bbb;--mag:#d6247a;--blu:#2f8fd8;--chip:#f3f3f3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--ink:#f2f2f2;--mute:#aaa;--line:#333;--card:#1c1c1c;--pat:#555;--chip:#222}}
+:root[data-theme="dark"]{--bg:#121212;--ink:#f2f2f2;--mute:#aaa;--line:#333;--card:#1c1c1c;--pat:#555;--chip:#222}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.45 "Space Grotesk",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+h1{font-weight:500;font-size:1.6rem;margin:0 0 4px}
+p.sub{color:var(--mute);margin:0 0 20px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:inherit;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.on{background:var(--ink);color:var(--bg)}
+button.go{background:var(--mag);border-color:var(--mag);color:#fff}
+.deckwrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:20px 0}
+.card{width:168px;height:264px;perspective:900px;cursor:pointer;flex:none;position:relative}
+.in{position:absolute;inset:0;transition:transform .6s;transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.f,.b{position:absolute;inset:0;border:1px solid var(--ink);border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.b{background:var(--card);padding:14px 12px;font-size:.8rem;display:flex;flex-direction:column;gap:8px;transform:rotateY(180deg)}
+.b .q{font-size:1rem;font-weight:500;line-height:1.2}
+.b .l{font-size:.68rem;color:var(--mute);display:flex;align-items:center;gap:5px;margin-top:4px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mag)}
+.tri{width:0;height:0;border-left:9px solid var(--blu);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.b .cat{margin-top:auto;font-size:.65rem;color:var(--mute);text-align:right}
+.f{background:radial-gradient(circle at center,transparent 3px,var(--pat) 3.5px,transparent 4.5px) 0 0/22px 22px,var(--card);display:grid;place-items:center}
+.f span{background:var(--card);border:1px solid var(--ink);padding:3px 8px;font-size:.72rem;text-align:center;max-width:140px}
+.x{position:absolute;top:-8px;right:-8px;z-index:3;width:24px;height:24px;padding:0;line-height:1;border-radius:50%}
+.stack{position:relative}
+.stack .card:not(:last-child){position:absolute;top:0;left:0;pointer-events:none}
+.shuffling .card{animation:sh .5s ease-in-out 2}
+@keyframes sh{50%{transform:translateX(calc((var(--d,1))*30px)) rotate(calc(var(--d,1)*6deg))}}
+.grid{display:flex;flex-wrap:wrap;gap:20px;margin-top:16px}
+h2{font-weight:500;font-size:1.1rem;margin:28px 0 4px}
+.mini{display:flex;flex-wrap:wrap;gap:8px}
+.mini button{border-radius:8px;text-align:left;max-width:200px;font-size:.8rem;padding:8px 10px}
+.mini button[disabled]{opacity:.35;cursor:default}
+.empty{color:var(--mute);padding:30px 0}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:500}
+.msg{color:var(--mute);font-size:.85rem;min-height:1.3em}
+</style></head><body><main>
+<h1>Prompt Card Deck</h1>
+<p class="sub">Shuffle, draw, and gather prompts for reflection and collective work. Click a card to flip it.</p>
+
+<div class="row" id="cats" aria-label="Choose a category"></div>
+<div class="deckwrap">
+  <div class="stack" id="stack"></div>
+  <div>
+    <div class="row">
+      <button id="shuf">Shuffle deck</button>
+      <button id="draw" class="go">Draw a card</button>
+      <button id="each">Draw one from each category</button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+  </div>
+</div>
+
+<h2>Your spread <span id="cnt" style="color:var(--mute);font-weight:300"></span></h2>
+<div class="row">
+  <button id="flipall">Flip all</button><button id="copy">Copy as text</button><button id="clear">Clear spread</button>
+</div>
+<div class="grid" id="spread"></div>
+
+<h2>Pick a specific card</h2>
+<p class="sub" style="margin-bottom:8px">Choose a category above, then tap any prompt to add it to your spread.</p>
+<div class="mini" id="mini"></div>
+
+<h2>Gentle guidance</h2>
+<details><summary>Solo rituals</summary><p>Pull one card each morning before work. Journal your response, or use it to shape your intention for the day.</p></details>
+<details><summary>Co-design sessions with communities</summary><p>Begin sessions by having each participant draw a card. Use it to check in, or shape a shared grounding conversation. We suggest that groups represent diverse stakeholders: someone from the community, the design team, the development team, an end-user, and a service provider.</p></details>
+<details><summary>Reflection or retrospectives (internal team)</summary><p>Shuffle the deck and pull 3 cards at the end of a project or meeting. Use them to reflect on: What worked? What could be different? What does this project ask of us next?</p></details>
+<details><summary>Design jams and collective strategy</summary><p>Spread all the cards face up and ask: “Which cards are speaking to this moment?” “What tensions or possibilities show up across them?”</p></details>
+</main>
+<script>
+const CATS=["seeing systems","tending to people","moving through ambiguity","practicing otherwise","anchoring in history"];
+const CARDS=[{"c":0,"q":"What’s invisible but shaping everything?","d":"What are we not measuring, but feeling?","a":"Sit still for 2 minutes, list what’s present but unspoken."},{"c":0,"q":"Who benefits if nothing changes?","d":"Who rests easy in stillness?","a":"Name one group who’s missing from the decision-making, ask why?"},{"c":0,"q":"What’s operating underneath?","d":"What currents run beneath the surface?","a":"Map out one hidden factor influencing the system."},{"c":0,"q":"Where does power pool?","d":"Where does power gather in silence?","a":"Identify one place where power is concentrated and write it down."},{"c":0,"q":"What’s been normalized here?","d":"What’s been accepted without question?","a":"Name one norm that you’d like to challenge."},{"c":0,"q":"What time scale are we in?","d":"What rhythm beats beneath this moment?","a":"Draw or write the time scale this issue operates on."},{"c":0,"q":"Who is absorbing the harm?","d":"Who bears the weight in silence?","a":"Acknowledge them, make a plan on how to help carry their unseen burdens."},{"c":0,"q":"What patterns keep showing up?","d":"Is this pattern, protective, harmful, or both?","a":"Sketch a flowchart of this pattern. Mark pressure points."},{"c":0,"q":"What’s hidden in plain sight?","d":"What are we overlooking, right under our noses?","a":"Look around and identify some- thing that’s been there all along but hasn’t been fully noticed or addressed."},{"c":0,"q":"How does this system adapt to change?","d":"When things shift, how does the system respond?","a":"Imagine one small change in the environment or process - what ripple effects might follow."},{"c":1,"q":"What does care look like in this moment?","d":"What would it mean to move at the speed of trust?","a":"Text someone: “How can I support you today?” then listen."},{"c":1,"q":"Who is missing, and why?","d":"Whose voice is left unheard?","a":"How can you share resources so they can show up at the table?"},{"c":1,"q":"Who is translating?","d":"Who is holding two or more worlds at once?","a":"Pause your process. Offer to share the labor."},{"c":1,"q":"What are we assuming about need?","d":"What assumptions cloud our view?","a":"Ask three people what they truly need and listen to their responses."},{"c":1,"q":"Who are we asking to hold more?","d":"Who bears too much?","a":"Offer one person an opportunity to release some of their burden today."},{"c":1,"q":"Where is trust already growing?","d":"What conditions allowed that trust to take root?","a":"Write them down. Repeat them tomorrow."},{"c":1,"q":"How are we returning dignity?","d":"Where is dignity being restored?","a":"Speak words of affirmation to one person whose dignity is being restored."},{"c":1,"q":"What happens when we slow down?","d":"What emerges when we pause?","a":"Take 5 minutes today to slow down and observe something around you."},{"c":1,"q":"How does care show up in unexpected places?","d":"What moments, beyond the obvious, reveal acts of care?","a":"Take a moment to reflect on a small gesture, a shared look, or an unsung action that quietly carries care."},{"c":1,"q":"Where can vulnerability be welcomed?","d":"How can we make space for people to show up as they are?","a":"Invite one person to share something they might feel vulnerable about, and listen deeply"},{"c":2,"q":"What are we grieving?","d":"What did we expect that didn’t happen?","a":"Write a letter to what was lost. Don’t send it."},{"c":2,"q":"What are we holding lightly?","d":"What do we hold without grasping?","a":"Release one thing from your grasp today, even for a moment."},{"c":2,"q":"What if the answer is both?","d":"What truths lie in the space between?","a":"List one situation where both answers could be true and explore it."},{"c":2,"q":"What needs to rest before it grows?","d":"What requires time and space to renew before it can evolve??","a":"Identify a project or task that needs to be given space to breathe. Take a step back from it today."},{"c":2,"q":"What are we rushing past?","d":"What beauty is left in the rush?","a":"Pause for 5 minutes today to observe something you’ve been rushing past."},{"c":2,"q":"What are we circling around?","d":"What truth is waiting in the circle?","a":"Name it out loud. Notice how it lands."},{"c":2,"q":"What if we didn’t know?","d":"What becomes possible when certainty isn’t required?","a":"Frame your next idea as a question, not a solution."},{"c":2,"q":"What wants to emerge?","d":"What new growth is whispering for space?","a":"Write down one idea, project, or persont hat is asking for attention."},{"c":2,"q":"What do we hold in tension?","d":"What are we trying to reconcile that feels at odds?","a":"Write down a paradox or dilemma you’re currently navigating. What do both sides ask of you?"},{"c":2,"q":"What can you create from the unknown?","d":"What opportunities lie in not knowing the way forward?","a":"Try to imagine one possibility or solution that comes from leaning into uncertainty."},{"c":3,"q":"What does refusal make space for?","d":"What is born from a simple no?","a":"Say no to one request today and notice what opens up as a result."},{"c":3,"q":"What’s the most radical version of this?","d":"What would a wild, unapologetic version look like?","a":"Write down the most radical version of this situation and think about one step to take toward it."},{"c":3,"q":"Who could lead if we stepped back?","d":"Who already has the answers but isn’t asked?","a":"Offer them the opportunity to take the lead."},{"c":3,"q":"How do we honor complexity without collapse?","d":"How do we hold the weight of complexity?","a":"Write down one complex issue and list three ways to approach it without simplifying it."},{"c":3,"q":"What wants to be reimagined?","d":"What needs to be seen anew?","a":"Sketch how it could be reimagined."},{"c":3,"q":"What are we unlearning?","d":"What old rule no longer serves the work?","a":"Break that rule gently today."},{"c":3,"q":"What doesn’t need to be designed at all?","d":"What needs no fixing?","a":"Leave something untouched today."},{"c":3,"q":"What does joy disrupt?","d":"What shifts when joy enters the room?","a":"Bring one small moment of joy to someone today, whether through a gift, smile or a message."},{"c":3,"q":"What happens if we let go of the blueprint?","d":"What if we designed without a plan, creating as we go?","a":"Choose one task or project and approach it with no plan - allow it to evolve organically."},{"c":3,"q":"What is the work we need to stop doing?","d":"What activity or effort are we putting in that doesn’t move the work forward??","a":"Identify one action to stop doing today and notice what changes as a result."},{"c":4,"q":"Whose land are we on?","d":"What histories live under our feet?","a":"Say the original caretakers’ names out loud. Learn one native plant."},{"c":4,"q":"What does this place remember?","d":"What memories lie beneath our feet?","a":"Walk in silence for a few minutes, reflection on the history of the land."},{"c":4,"q":"What season is this work in?","d":"Where are we in the cycle - planting, growing, or resting?","a":"Align your pace with that season. Don’t push."},{"c":4,"q":"What’s growing through the cracks?","d":"What’s thriving despite the structure?","a":"Give it a name. Nurture it."},{"c":4,"q":"What do we carry from our ancestors?","d":"What legacy do we hold in our bones?","a":"Write down one piece of wisdom or value that was passed down to you."},{"c":4,"q":"What needs to stay rooted?","d":"What must remain grounded?","a":"Write down one thing in your life or work that needs to stay anchored."},{"c":4,"q":"Who is already doing the work?","d":"Who has been quietly building?","a":"Reach out to someone doing important work and offer your support."},{"c":4,"q":"What is enough here?","d":"What is already whole?","a":"Practice gratitude for it."},{"c":4,"q":"What stories does this place hold?","d":"What narratives are embedded in the land and its people?","a":"Spend time listening to someone share the history of a place or community and pay attention to the untold stories."},{"c":4,"q":"What rituals honor this place?","d":"What practices could help foster deeper connection to this land or space?","a":"Create a new ritual or revive an old one that acknowledges your connection to the place you’re in."}];
+let sel=-1,deck=[],spread=[];
+const $=id=>document.getElementById(id);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function pool(){return CARDS.map((c,i)=>i).filter(i=>(sel<0||CARDS[i].c===sel)&&!spread.includes(i))}
+function rebuild(){deck=shuffle(pool())}
+function cardEl(i,flipped,removable){
+  const c=CARDS[i],d=document.createElement("div");d.className="card"+(flipped?" flip":"");
+  d.innerHTML=`<div class="in"><div class="f"><span>${CATS[c.c]}</span></div><div class="b"><div class="q">${c.q}</div><div class="l"><i class="dot"></i>think deeper</div><div>${c.d}</div><div class="l"><i class="tri"></i>take action</div><div>${c.a}</div><div class="cat">${CATS[c.c]}</div></div></div>`;
+  d.onclick=()=>d.classList.toggle("flip");
+  if(removable){const x=document.createElement("button");x.className="x";x.textContent="×";x.setAttribute("aria-label","Remove card");
+    x.onclick=e=>{e.stopPropagation();spread=spread.filter(s=>s!==i);rebuild();render()};d.appendChild(x)}
+  return d}
+function render(){
+  $("cats").innerHTML="";
+  [["All cards",-1],...CATS.map((c,i)=>[c,i])].forEach(([n,v])=>{const b=document.createElement("button");b.textContent=n;if(v===sel)b.className="on";b.onclick=()=>{sel=v;rebuild();render()};$("cats").appendChild(b)});
+  const st=$("stack");st.innerHTML="";
+  const n=Math.min(deck.length,4);
+  if(!n){st.innerHTML='<div class="empty">No cards left in this deck.<br>Clear your spread or choose another category.</div>'}
+  for(let k=0;k<n;k++){const e=document.createElement("div");e.className="card";e.style.setProperty("--d",k%2?1:-1);e.style.transform=`translate(${k*3}px,${-k*2}px)`;e.innerHTML=`<div class="in"><div class="f"><span>${sel<0?"all categories":CATS[sel]}</span></div></div>`;st.appendChild(e)}
+  $("cnt").textContent=`(${spread.length})`;
+  const sp=$("spread");sp.innerHTML="";
+  if(!spread.length)sp.innerHTML='<div class="empty">Nothing yet. Draw a card or pick one below.</div>';
+  spread.forEach(i=>sp.appendChild(cardEl(i,false,true)));
+  const m=$("mini");m.innerHTML="";
+  CARDS.forEach((c,i)=>{if(sel>=0&&c.c!==sel)return;const b=document.createElement("button");b.textContent=c.q;b.disabled=spread.includes(i);b.onclick=()=>add(i);m.appendChild(b)});
+  if(sel<0&&!m.children.length)m.textContent="";
+}
+function add(i){if(spread.includes(i))return;spread.push(i);rebuild();render();$("msg").textContent="Added to your spread. Tap the card to flip it."}
+$("shuf").onclick=()=>{const s=$("stack");s.classList.add("shuffling");rebuild();setTimeout(()=>{s.classList.remove("shuffling");render();$("msg").textContent=`Shuffled ${deck.length} cards.`},1000)};
+$("draw").onclick=()=>{if(!deck.length){$("msg").textContent="No cards left in this deck.";return}add(deck.shift())};
+$("each").onclick=()=>{CATS.forEach((_,c)=>{const o=CARDS.map((x,i)=>i).filter(i=>CARDS[i].c===c&&!spread.includes(i));if(o.length)spread.push(o[Math.floor(Math.random()*o.length)])});rebuild();render();$("msg").textContent="Drew one card from each category."};
+$("flipall").onclick=()=>{const cs=[...document.querySelectorAll("#spread .card")];const all=cs.every(c=>c.classList.contains("flip"));cs.forEach(c=>c.classList.toggle("flip",!all))};
+$("clear").onclick=()=>{spread=[];rebuild();render();$("msg").textContent=""};
+$("copy").onclick=async()=>{const t=spread.map(i=>{const c=CARDS[i];return `${CATS[c.c]}\n${c.q}\nThink deeper: ${c.d}\nTake action: ${c.a}`}).join("\n\n");
+  try{await navigator.clipboard.writeText(t);$("msg").textContent="Copied your spread."}catch(e){$("msg").textContent="Couldn’t copy automatically. Select the cards’ text manually."}};
+rebuild();render();
+</script></body></html>
